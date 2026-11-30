@@ -71,6 +71,7 @@ class LocationHelper {
     static findLocation(callback) {
         const geoLocationApi = GEOLOCATION_API;
 
+
         if (!geoLocationApi) {
             throw new Error("The GeoLocation API is unavailable.");
         }
@@ -140,8 +141,29 @@ class MapManager {
  * It is called once the page has been fully loaded.
  */
 // ... your code here ...
+function updateLocation() {
+   
+
+
+    LocationHelper.findLocation((currentPosition) => {
+       
+        document.getElementById("latitude").value = currentPosition.latitude;
+        document.getElementById("longitude").value = currentPosition.longitude;
+
+        document.getElementById("discoveryLatitude").value = currentPosition.latitude;
+        document.getElementById("discoveryLongitude").value = currentPosition.longitude;
+
+        const mapManager = new MapManager();
+        mapManager.initMap(currentPosition.latitude, currentPosition.longitude);
+        mapManager.updateMarkers(currentPosition.latitude, currentPosition.longitude);
+
+        document.getElementById("mapView").remove();
+        document.querySelector ("#map span").remove();
+   
+    });
+}
 
 // Wait for the page to fully load its DOM content, then call updateLocation
 document.addEventListener("DOMContentLoaded", () => {
-    alert("Please change the script 'geotagging.js'");
+    updateLocation();
 });
