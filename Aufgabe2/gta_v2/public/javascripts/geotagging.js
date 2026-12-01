@@ -135,13 +135,42 @@ class MapManager {
 }
 
 /**
- * TODO: 'updateLocation'
- * A function to retrieve the current location and update the page.
- * It is called once the page has been fully loaded.
+ * 'updateLocation'
+ * Ermittelt die aktuelle Position, trägt sie in beide Formulare ein,
+ * initialisiert die Leaflet-Karte und entfernt den Platzhalter (img + span).
+ * Wird aufgerufen, sobald die Seite vollständig geladen ist.
  */
-// ... your code here ...
+function updateLocation() {
+    LocationHelper.findLocation((helper) => {
+        const latitude = helper.latitude;
+        const longitude = helper.longitude;
+
+        // Koordinaten in die Formulare schreiben
+        // Tagging-Formular (sichtbare, readonly Felder)
+        document.getElementById("latitude").value = latitude;
+        document.getElementById("longitude").value = longitude;
+        // Discovery-Formular (versteckte Felder)
+        document.getElementById("discoveryLatitude").value = latitude;
+        document.getElementById("discoveryLongitude").value = longitude;
+
+        // Karte darstellen
+        const mapManager = new MapManager();
+        mapManager.initMap(latitude, longitude);
+        mapManager.updateMarkers(latitude, longitude);
+
+        // img und span per DOM entfernen
+        const mapView = document.getElementById("mapView");
+        if (mapView) {
+            const caption = mapView.parentElement.querySelector("span");
+            mapView.remove();
+            if (caption) {
+                caption.remove();
+            }
+        }
+    });
+}
 
 // Wait for the page to fully load its DOM content, then call updateLocation
 document.addEventListener("DOMContentLoaded", () => {
-    alert("Please change the script 'geotagging.js'");
+    updateLocation();
 });
