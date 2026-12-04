@@ -140,8 +140,38 @@ class MapManager {
  * It is called once the page has been fully loaded.
  */
 // ... your code here ...
+function updateLocation() {
+    const mapManager = new MapManager();
+
+    // Rufe die Methode findLocation quf, um die aktuelle Position zu ermitteln und die Seite zu aktualisieren.
+    LocationHelper.findLocation((location) => {
+
+        // Update die HTML-Elemente mit den aktuellen Koordinaten
+        document.getElementById("latitude").value = location.latitude;
+        document.getElementById("longitude").value = location.longitude;
+
+        // Setze die Werte der Input-Felder für die Entdeckungskoordinaten
+        document.getElementById("discoveryLatitude").value = location.latitude;
+        document.getElementById("discoveryLongitude").value = location.longitude;
+        
+        // Initialisiere die Karte mit den aktuellen Koordinaten
+        mapManager.initMap(location.latitude, location.longitude);
+        // Aktualisiere die Marker auf der Karte mit dem aktuellen Standort
+        mapManager.updateMarkers(location.latitude, location.longitude);
+
+        // Platzhalter (Bild und Beschriftung) per DOM entfernen
+        const mapView = document.getElementById("mapView");
+        if (mapView) {
+            const caption = mapView.parentElement.querySelector("span");
+            mapView.remove();
+            if (caption) {
+                caption.remove();
+            }
+        }
+    });
+}
 
 // Wait for the page to fully load its DOM content, then call updateLocation
-document.addEventListener("DOMContentLoaded", () => {
-    alert("Please change the script 'geotagging.js'");
+document.addEventListener("DOMContentLoaded", () => { 
+    updateLocation(); 
 });
