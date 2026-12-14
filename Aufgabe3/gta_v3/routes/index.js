@@ -2,7 +2,7 @@
 /**
  * Eigene Konstante für Radius, da dieser nicht wirklich vorher definiert wurde
  */
-const SEARCH_RADIUS = 0.02;
+const SEARCH_RADIUS = 0.25;
 
 /**
  * This script defines the main router of the GeoTag server.
@@ -69,6 +69,13 @@ const GeoTagExamples = require('../models/geotag-examples');
 const store = new GeoTagStore();
 GeoTagExamples.populate(store)
 
+console.log("Anzahl Beispiel-Tags:", GeoTagExamples.tagList.length);
+
+console.log(
+    "Gespeicherte Tags:",
+    store.getNearbyGeoTags(48.84537, 8.21806, 1)
+);
+
 router.post('/tagging', (req, res) => {
   const { latitude, longitude, name, hashtag } = req.body;
 
@@ -116,25 +123,27 @@ router.post('/tagging', (req, res) => {
  */
 
 router.post('/discovery', (req, res) => {
-  const { latitude, longitude, searchterm = ""} = req.body;
+    const { latitude, longitude, searchterm } = req.body;
 
-  const nearbyGeoTags = store.searchNearbyGeoTags(
-      Number(latitude),
-      Number(longitude),
-      SEARCH_RADIUS,
-      searchterm
-  )
+    const nearbyGeoTags = store.searchNearbyGeoTags(
+        Number(latitude),
+        Number(longitude),
+        SEARCH_RADIUS,
+        searchterm || ""
+    );
 
-  res.render('index', {
-    taglist: nearbyGeoTags.map(tag => ({
-        latitude: tag.latitude,
-        longitude: tag.longitude,
-        name: tag.name,
-        hashtag: tag.hashtag
-    })),
-    latitude: latitude,
-    longitude: longitude
-  });
-})
+    res.render('index', {
+        taglist: nearbyGeoTags.map(tag => ({
+            latitude: tag.latitude,
+            longitude: tag.longitude,
+            name: tag.name,
+            hashtag: tag.hashtag
+        })),
+        latitude: latitude,
+        longitude: longitude
+    });
+});
+
+
 
 module.exports = router;
