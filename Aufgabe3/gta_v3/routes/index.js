@@ -1,4 +1,8 @@
 // File origin: VS1LAB A3
+/**
+ * Eigene Konstante für Radius, da dieser nicht wirklich vorher definiert wurde
+ */
+const SEARCH_RADIUS = 0.02;
 
 /**
  * This script defines the main router of the GeoTag server.
@@ -42,7 +46,7 @@ const GeoTagStore = require('../models/geotag-store');
 
 // TODO: extend the following route example if necessary
 router.get('/', (req, res) => {
-  res.render('index', { taglist: [] })
+  res.render('index', { taglist: [], latitude: "", longitude: "" })
 });
 
 /**
@@ -60,7 +64,35 @@ router.get('/', (req, res) => {
  * by radius around a given location.
  */
 
-// TODO: ... your code here ...
+const GeoTagExamples = require('../models/geotag-examples');
+
+const store = new GeoTagStore();
+GeoTagExamples.populate(store)
+
+router.post('/tagging', (req, res) => {
+  const { latitude, longitude, name, hashtag } = req.body;
+
+  const geoTag = new GeoTag(
+      Number(latitude),
+      Number(longitude),
+      name,
+      hashtag
+  );
+
+  store.addGeoTag(geoTag);
+
+  const nearbyGeoTags = store.getNearbyGeoTags(
+      Number(latitude),
+      Number(longitude),
+      SEARCH_RADIUS
+  );
+
+  res.render('index', {
+    taglist: nearbyGeoTags,
+    longitude: longitude,
+    latitude: latitude
+  });
+})
 
 /**
  * Route '/discovery' for HTTP 'POST' requests.
@@ -78,6 +110,21 @@ router.get('/', (req, res) => {
  * by radius and keyword.
  */
 
-// TODO: ... your code here ...
+router.post('/discovery', (req, res) => {
+  const { latitude, longitude, searchterm = ""} = req.body;
+
+  const nearbyGeoTags = store.searchNearbyGeoTags(
+      Number(latitude),
+      Number(longitude),
+      SEARCH_RADIUS,
+      searchterm
+  )
+
+  res.render('index', {
+    taglist: nearbyGeoTags,
+    latitude: latitude,
+    longitude: longitude
+  });
+})
 
 module.exports = router;

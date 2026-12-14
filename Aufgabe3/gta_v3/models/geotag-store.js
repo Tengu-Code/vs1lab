@@ -23,10 +23,39 @@
  * - The proximity constrained is the same as for 'getNearbyGeoTags'.
  * - Keyword matching should include partial matches from name or hashtag fields. 
  */
-class InMemoryGeoTagStore{
+class InMemoryGeoTagStore {
+    #geoTags = [];
 
-    // TODO: ... your code here ...
+    #distance(latitude, longitude, geoTag) {
+        const deltaLat = geoTag.latitude - latitude;
+        const deltaLon = geoTag.longitude - longitude;
 
+        return Math.hypot(deltaLat, deltaLon);
+    }
+
+    addGeoTag(geoTag) {
+        this.#geoTags.push(geoTag);
+    }
+
+    removeGeoTag(name) {
+        this.#geoTags = this.#geoTags.filter(
+            geoTag => geoTag.name !== name
+        );
+    }
+
+    getNearbyGeoTags(latitude, longitude, radius) {
+        return this.#geoTags.filter(
+            geoTag => radius >= this.#distance(
+                latitude, longitude, geoTag
+            )
+        );
+    }
+
+    searchNearbyGeoTags(latitude, longitude, radius, keyword) {
+        return this.getNearbyGeoTags(latitude, longitude, radius)
+            .filter(tag => tag.name.includes(keyword)
+                || tag.hashtag.includes(keyword));
+    }
 }
 
-module.exports = InMemoryGeoTagStore
+module.exports = InMemoryGeoTagStore;

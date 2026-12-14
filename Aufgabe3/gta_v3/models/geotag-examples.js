@@ -5,6 +5,8 @@
  * Complete all TODOs in the code documentation.
  */
 
+const GeoTag = require('./geotag');
+
 /**
  * A class representing example geoTags at HKA
  * 
@@ -30,6 +32,15 @@ class GeoTagExamples {
             ['Building K', 49.013190, 8.392090, '#campus'],
         ];
     }
+
+    static populate(store) {
+        for (const [name, latitude, longitude, hashtag] of GeoTagExamples.tagList) {
+            const geoTag = new GeoTag( latitude, longitude, name, hashtag);
+            store.addGeoTag(geoTag);
+        }
+    }
+
+
 }
 
 module.exports = GeoTagExamples;
