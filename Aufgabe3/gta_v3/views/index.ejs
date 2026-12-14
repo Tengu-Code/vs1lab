@@ -5,6 +5,14 @@
 <html lang="de">
 
 <head>
+    <!-- Leaflet CSS and JavaScript (in this order) -->
+    <link rel='stylesheet' href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+          crossorigin=""/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+            crossorigin=""></script>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>GeoTagApp</title>
@@ -29,7 +37,6 @@
     <!-- Tagging Section resized col-->
     <section class="main__tagging tagging col-4">
         <h2>Tagging</h2>
-        </form>
         <!-- ############### VS1Lab 1a Form 1 Start -->
         <form id="tag-form" action="/tagging" method="post">
 
@@ -38,10 +45,16 @@
 
                 <!-- ... your code here ... -->
                 <label for="latitude">Latitude:</label>
-                <input type="number" name="latitude" id="latitude" value="50.689469" placeholder="e.g. 50.689469" readonly />
+                <input type="number" name="latitude" id="latitude"
+                       value="<%= latitude %>" placeholder="e.g. 50.689469"
+                       readonly
+                />
 
                 <label for="longitude">Longitude:</label>
-                <input type="number" name="longitude" id="longitude" value="4.041905" placeholder="e.g. 4.041905" readonly />
+                <input type="number" name="longitude" id="longitude"
+                       value="<%= longitude %>" placeholder="e.g. 4.041905"
+                       readonly
+                />
 
                 <label for="name">Name:</label>
                 <input type="text" name="name" id="name" placeholder="e.g. Castle" maxlength="10" required />
@@ -72,8 +85,14 @@
                 <input type="text" name="searchterm" id="searchterm" placeholder="e.g. Castle" />
 
                 <!-- Versteckte Koordinaten -->
-                <input type="hidden" name="latitude" id="discoveryLatitude"  value="" />
-                <input type="hidden" name="longitude" id="discoveryLongitude" value="" />
+                <input type="hidden" name="latitude" id="discoveryLatitude"
+                       value="<%= latitude %>"
+                />
+
+                <input type="hidden" name="longitude" id="discoveryLongitude"
+                       value="<%= longitude %>"
+                />
+
                 <input type="submit" value="Search" />
             </fieldset>
 
@@ -87,28 +106,23 @@
             <div class="discovery__taglist col-6">
                 <table>
                     <thead>
-                    <tr>
-                        <th>Name</th>
-                        <th>Latitude</th>
-                        <th>Longitude</th>
-                        <th>Hashtag</th>
-                    </tr>
+                        <tr>
+                            <th>Name</th>
+                            <th>Latitude</th>
+                            <th>Longitude</th>
+                            <th>Hashtag</th>
+                        </tr>
                     </thead>
+
                     <tbody class="discovery__results" id="discoveryResults">
-
-                    <tr>
-                        <td>Castle</td>
-                        <td>49.01379</td>
-                        <td>8.404435</td>
-                        <td>#sight</td>
-                    </tr>
-
-                    <tr>
-                        <td>IWI</td>
-                        <td>49.01379</td>
-                        <td>8.390071</td>
-                        <td>#edu</td>
-                    </tr>
+                        <% taglist.forEach(function(gtag) { %>
+                            <tr>
+                                <td><%= gtag.name %></td>
+                                <td><%= gtag.latitude %></td>
+                                <td><%= gtag.longitude %></td>
+                                <td><%= gtag.hashtag %></td>
+                            </tr>
+                        <% }); %>
                     </tbody>
                 </table>
 
@@ -127,6 +141,11 @@
 <footer class="footer">
     <span>(c) 2026 HKA_IWI_VSYS</span>
 </footer>
+
+<!-- Load JavaScripts
+    ================================================== -->
+<!-- Placed at the end of the document so the pages load faster -->
+<script src="./javascripts/geotagging.js"></script>
 </body>
 
 </html>
