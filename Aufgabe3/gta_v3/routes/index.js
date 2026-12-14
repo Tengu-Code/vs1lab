@@ -88,10 +88,15 @@ router.post('/tagging', (req, res) => {
   );
 
   res.render('index', {
-    taglist: nearbyGeoTags,
-    longitude: longitude,
-    latitude: latitude
-  });
+    taglist: nearbyGeoTags.map(tag => ({
+        latitude: tag.latitude,
+        longitude: tag.longitude,
+        name: tag.name,
+        hashtag: tag.hashtag
+    })),
+    latitude: latitude,
+    longitude: longitude
+});
 })
 
 /**
@@ -121,7 +126,12 @@ router.post('/discovery', (req, res) => {
   )
 
   res.render('index', {
-    taglist: nearbyGeoTags,
+    taglist: nearbyGeoTags.map(tag => ({
+        latitude: tag.latitude,
+        longitude: tag.longitude,
+        name: tag.name,
+        hashtag: tag.hashtag
+    })),
     latitude: latitude,
     longitude: longitude
   });

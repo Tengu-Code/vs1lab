@@ -121,12 +121,14 @@ class MapManager {
      * @param {{latitude, longitude, name}[]} tags The map tags, defaults to just the current location
      */
     updateMarkers(latitude, longitude, tags = []) {
+        console.log("Tags in updateMarkers:", tags);
         // delete all markers
         this.#markers.clearLayers();
         L.marker([latitude, longitude])
             .bindPopup("Your Location")
             .addTo(this.#markers);
         for (const tag of tags) {
+            console.log("Erstelle Marker für:", tag.name, tag.latitude, tag.longitude);
             L.marker([tag.latitude,tag.longitude])
                 .bindPopup(tag.name)
                 .addTo(this.#markers);
@@ -134,29 +136,41 @@ class MapManager {
     }
 }
 
+
 function updateLocation() {
-    const latitude = document.getElementById("latitude").value;
-    const longitude = document.getElementById("longitude").value;
+    const latitudeInput = document.getElementById("latitude");
+    const longitudeInput = document.getElementById("longitude");
 
-    if (latitude === "" || longitude === "") {
+    function initializeMap(latitude, longitude) {
+        // Update Discovery Form
+        document.getElementById('discoveryLatitude').value = latitude;
+        document.getElementById('discoveryLongitude').value = longitude;
+
+        // Remove Map placeholder
+        const mapView = document.getElementById("mapView");
+        if (mapView) mapView.remove();
+
+        const mapSpan = document.querySelector("#map > span");
+        if (mapSpan) mapSpan.remove();
+
+        // Read GeoTags
+        const mapElement = document.getElementById("map");
+        const tags = JSON.parse(mapElement.dataset.tags || "[]");
+
+        // Initialize Map and Markers
+        const mapManager = new MapManager();
+        mapManager.initMap(latitude, longitude);
+        mapManager.updateMarkers(latitude, longitude, tags);
+    }
+
+    if (latitudeInput.value !== "" && longitudeInput.value !== "") {
+        initializeMap(latitudeInput.value, longitudeInput.value);
+    } else {
         LocationHelper.findLocation((helper) => {
-            // update Tagging Form
-            document.getElementById('latitude').value = helper.latitude;
-            document.getElementById('longitude').value = helper.longitude;
+            latitudeInput.value = helper.latitude;
+            longitudeInput.value = helper.longitude;
 
-            // update Discorvery Form
-            document.getElementById('discoveryLatitude').value = helper.latitude;
-            document.getElementById('discoveryLongitude').value = helper.longitude;
-
-            // Remove Map placeholder
-            document.getElementById("mapView").remove();
-            document.querySelector("#map > span").remove();
-
-            // Initialize Map an Markers
-            const mapManager = new MapManager();
-
-            mapManager.initMap(helper.latitude, helper.longitude);
-            mapManager.updateMarkers(helper.latitude, helper.longitude);
+            initializeMap(helper.latitude, helper.longitude);
         });
     }
 }
