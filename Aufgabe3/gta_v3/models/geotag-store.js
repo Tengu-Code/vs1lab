@@ -42,7 +42,8 @@ class InMemoryGeoTagStore {
             geoTag => geoTag.name !== name
         );
     }
-
+    
+    // Geotags im Radius Ausgeben
     getNearbyGeoTags(latitude, longitude, radius) {
         return this.#geoTags.filter(
             geoTag => radius >= this.#distance(

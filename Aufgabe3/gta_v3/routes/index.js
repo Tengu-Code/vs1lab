@@ -94,6 +94,7 @@ router.post('/tagging', (req, res) => {
       SEARCH_RADIUS
   );
 
+  // Geotags an website übergeben
   res.render('index', {
     taglist: nearbyGeoTags.map(tag => ({
         latitude: tag.latitude,
